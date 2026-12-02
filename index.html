@@ -177,7 +177,6 @@ footer a{color:var(--pitch);font-weight:700}
 @media (prefers-color-scheme:dark){footer a{color:var(--gol)}}
 @media (prefers-color-scheme:dark){:root{--noche:#07170c}.grp{background:color-mix(in srgb,var(--c) 12%,var(--card))}}
 .toast{position:fixed;left:50%;bottom:calc(20px + env(safe-area-inset-bottom,0px));transform:translateX(-50%);background:var(--ink);color:var(--bg);padding:10px 16px;border-radius:8px;font-weight:600;max-width:calc(100% - 32px);z-index:9}
-.mon{display:inline-block;width:1em;height:1em;border-radius:50%;vertical-align:-.15em;background:radial-gradient(circle at 35% 30%,#fff3b0,#f5c400 45%,#c48a00);box-shadow:inset 0 0 0 .08em #b07a00,inset 0 0 0 .18em #f5c400,inset 0 0 0 .22em #c48a00}
 </style>
 </head>
 <body>
@@ -193,7 +192,7 @@ footer a{color:var(--pitch);font-weight:700}
   <!-- PASO 1: lista -->
   <section class="card" id="setup" hidden>
     <div class="paso"><i>1</i>Jugadores<button class="btn ghost small" id="vaciar" type="button" style="margin-left:auto;font-family:var(--f-body);text-transform:none;letter-spacing:0">🗑️ Vaciar lista</button></div>
-    <p class="muted" style="margin:0;font-size:14px">Uno por línea, <b>capitanes incluidos</b>.</p>
+    <p class="muted" style="margin:0;font-size:14px">Uno por línea, <b>capitanes incluidos</b> (así se sabe en qué puesto juega cada uno).</p>
     <label class="chk"><input type="checkbox" id="chkPos" checked> Dividir por posición <span class="muted" id="posHint">(primero delanteros, después medios y defensores)</span></label>
     <div class="grp todos" id="boxTodos" hidden><label for="g0">Jugadores <span id="n0"></span></label><textarea id="g0" style="min-height:200px"></textarea></div>
     <div id="boxPos" style="display:flex;flex-direction:column;gap:10px">
@@ -212,6 +211,7 @@ footer a{color:var(--pitch);font-weight:700}
       <button type="button" data-soy="0" id="soy0">Capitán 1</button><button type="button" data-soy="1" id="soy1">Capitán 2</button><button type="button" data-soy="ambos">Elijo por los dos</button></div></div>
     <p class="err" id="err"></p>
     <button class="btn" id="go" type="button">Crear partido</button>
+    <p class="muted" style="margin:0;font-size:14px">Después le mandás el link al otro capitán y, cuando entra, tiran la moneda.</p>
   </section>
 
   <!-- PASO 2: elección -->
@@ -227,7 +227,7 @@ footer a{color:var(--pitch);font-weight:700}
       <h2 style="font-size:24px">Previa</h2>
       <div id="presentes" style="display:flex;flex-direction:column;gap:4px;font-weight:600"></div>
       <div class="cap"><label>¿Cómo se decide quién arranca?</label><div class="seg" id="modo" role="group" aria-label="Cómo se decide quién arranca">
-        <button type="button" data-modo="pyq">🦶 Pan y queso</button><button type="button" data-modo="moneda"><span class="mon"></span> Moneda</button></div></div>
+        <button type="button" data-modo="pyq">🦶 Pan y queso</button><button type="button" data-modo="moneda">🪙 Moneda</button></div></div>
       <div id="talles" style="display:grid;gap:6px"></div>
       <button class="btn" id="moneda" type="button">🦶 ¡Pan y queso!</button>
       <button class="btn ghost small" id="monedaIgual" type="button" hidden>No espero: sorteo y elijo por los dos</button>
@@ -289,7 +289,6 @@ const URL_PUBLICA = location.origin + location.pathname;
 
 const $=id=>document.getElementById(id);
 const GR=["Jugadores","Delanteros","Mediocampistas","Defensores","Arqueros"], GS=["","DEL","MED","DEF","ARQ"];   // 0 = sin dividir por posición
-const MON='<span class="mon" aria-hidden="true"></span>';
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
 const clone=o=>JSON.parse(JSON.stringify(o));
 const lk=k=>{try{return localStorage.getItem(k)}catch(e){return null}}, ls=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
@@ -545,7 +544,7 @@ function render(){
     if(r){ if(!anim&&!visto(r.id)) animarPyq();
       const n=anim?anim.n:r.pasos.length;
       $("coin").innerHTML=dibujoPyq(r,n,!!anim)+`<div>${anim?"Pan y queso…":"🦶 "+esc(txt)}</div>`; }
-    else $("coin").innerHTML=`${MON} Salió ${esc(st.caps[w])}: arranca eligiendo`;
+    else $("coin").textContent=`🪙 Salió ${st.caps[w]}: arranca eligiendo`;
   }
   if(anim){ $("turn").textContent="🦶 Pan y queso…"; $("turn").style.background="rgba(0,0,0,.35)"; $("turn").style.color="#fff"; $("wait").hidden=true; }
   const mira=yo==="mirar";
@@ -585,11 +584,11 @@ function renderSala(){
   $("talles").innerHTML=[0,1].map(i=>{ const mio=yo==="ambos"||yo===String(i);
     return `<label class="talle"><span style="color:var(--${i?"b":"a"})">🦶 ${esc(st.caps[i])}</span> talle `
       +(mio?`<select data-i="${i}" ${busy?"disabled":""}>${TALLES.map(t=>`<option ${t===talleDe(st,i)?"selected":""}>${t}</option>`).join("")}</select>`:`<b>${talleDe(st,i)}</b>`)+`</label>`; }).join("");
-  const md=modoDe(st), ic=md==="pyq"?"🦶":MON;
+  const md=modoDe(st), ic=md==="pyq"?"🦶":"🪙";
   $("modo").querySelectorAll("button").forEach(b=>{ b.setAttribute("aria-pressed",b.dataset.modo===md); b.disabled=mira||busy; });
   $("talles").hidden=md!=="pyq";
   $("moneda").hidden=mira; $("moneda").disabled=busy||!ambos;
-  $("moneda").innerHTML=ambos?(md==="pyq"?"🦶 ¡Pan y queso!":MON+" Tirar la moneda"):`${ic} Esperando a ${esc(st.caps[pres[0]?1:0])}`;
+  $("moneda").textContent=ambos?(md==="pyq"?"🦶 ¡Pan y queso!":"🪙 Tirar la moneda"):`${ic} Esperando a ${st.caps[pres[0]?1:0]}`;
   $("monedaIgual").hidden=mira||ambos||!soyCreador();
   $("wait").hidden=true;
   if(mira) $("presentes").insertAdjacentHTML("beforeend",`<span class="muted">👀 Estás mirando: cuando sorteen quién arranca vas a ver la elección en vivo.</span>`);
