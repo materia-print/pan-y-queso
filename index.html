@@ -192,7 +192,7 @@ footer a{color:var(--pitch);font-weight:700}
   <!-- PASO 1: lista -->
   <section class="card" id="setup" hidden>
     <div class="paso"><i>1</i>Jugadores<button class="btn ghost small" id="vaciar" type="button" style="margin-left:auto;font-family:var(--f-body);text-transform:none;letter-spacing:0">🗑️ Vaciar lista</button></div>
-    <p class="muted" style="margin:0;font-size:14px">Uno por línea, <b>capitanes incluidos</b> (así se sabe en qué puesto juega cada uno).</p>
+    <p class="muted" style="margin:0;font-size:14px">Uno por línea, <b>capitanes incluidos</b></p>
     <label class="chk"><input type="checkbox" id="chkPos" checked> Dividir por posición <span class="muted" id="posHint">(primero delanteros, después medios y defensores)</span></label>
     <div class="grp todos" id="boxTodos" hidden><label for="g0">Jugadores <span id="n0"></span></label><textarea id="g0" style="min-height:200px"></textarea></div>
     <div id="boxPos" style="display:flex;flex-direction:column;gap:10px">
@@ -211,7 +211,6 @@ footer a{color:var(--pitch);font-weight:700}
       <button type="button" data-soy="0" id="soy0">Capitán 1</button><button type="button" data-soy="1" id="soy1">Capitán 2</button><button type="button" data-soy="ambos">Elijo por los dos</button></div></div>
     <p class="err" id="err"></p>
     <button class="btn" id="go" type="button">Crear partido</button>
-    <p class="muted" style="margin:0;font-size:14px">Después le mandás el link al otro capitán y, cuando entra, tiran la moneda.</p>
   </section>
 
   <!-- PASO 2: elección -->
